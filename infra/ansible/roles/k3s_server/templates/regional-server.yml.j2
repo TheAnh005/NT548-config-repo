@@ -1,0 +1,23 @@
+node-name: "{{ node_key }}"
+node-ip: "{{ private_ip }}"
+advertise-address: "{{ private_ip }}"
+tls-san:
+  - "{{ private_ip }}"
+tls-san-security: true
+cluster-cidr: "{{ pod_cidr }}"
+service-cidr: "{{ service_cidr }}"
+agent-token-file: /etc/rancher/k3s/agent-token
+write-kubeconfig-mode: "0600"
+secrets-encryption: true
+disable:
+  - traefik
+  - servicelb
+node-label:
+  - "platform.nt548/cluster-id={{ cluster_id }}"
+  - "topology.kubernetes.io/region={{ aws_region }}"
+  - "topology.kubernetes.io/zone={{ az }}"
+node-taint:
+  - "platform.nt548/control-plane=true:NoSchedule"
+kubelet-arg:
+  - "provider-id={{ provider_id }}"
+

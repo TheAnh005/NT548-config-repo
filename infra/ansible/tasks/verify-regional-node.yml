@@ -1,0 +1,34 @@
+---
+- name: Wait for the expected Kubernetes node
+  ansible.builtin.command:
+    argv: [/usr/local/bin/k3s, kubectl, wait, --for=condition=Ready, "node/{{ verify_key }}", --timeout=15s]
+  register: regional_wait
+  retries: 20
+  delay: 6
+  until: regional_wait.rc == 0
+  changed_when: false
+
+- name: Read Kubernetes capacity and identity
+  ansible.builtin.command:
+    argv: [/usr/local/bin/k3s, kubectl, get, node, "{{ verify_key }}", -o, json]
+  register: regional_node_result
+  changed_when: false
+
+- name: Verify observed node identity and schedulable resources
+  vars:
+    node: "{{ regional_node_result.stdout | from_json }}"
+    expected: "{{ hostvars[verify_key] }}"
+  ansible.builtin.assert:
+    that:
+      - node.metadata.name == verify_key
+      - node.metadata.uid | length > 0
+      - node.spec.providerID == expected.provider_id
+      - expected.private_ip in (node.status.addresses | selectattr('type', 'equalto', 'InternalIP') | map(attribute='address') | list)
+      - node.metadata.labels['platform.nt548/cluster-id'] == expected.cluster_id
+      - node.metadata.labels['topology.kubernetes.io/region'] == expected.aws_region
+      - node.metadata.labels['topology.kubernetes.io/zone'] == expected.az
+      - expected.k3s_role != 'worker' or node.metadata.labels['platform.nt548/pool'] == expected.cluster_id
+      - expected.k3s_role != 'worker' or not node.spec.unschedulable | default(false)
+      - node.status.allocatable.cpu is match('^[1-9][0-9]*m?$')
+      - node.status.allocatable.memory is match('^[1-9][0-9]*(Ki|Mi|Gi)?$')
+      - node.status.allocatable.pods | int > 0

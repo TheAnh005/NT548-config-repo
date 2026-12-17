@@ -1,0 +1,108 @@
+{{- if .Values.grafanaEnabled }}
+{{- if ne (len .Values.metricsTargets) 3 }}
+{{- fail "Grafana needs three approved private metrics origins" }}
+{{- end }}
+{{- range $cluster := list "singapore" "mumbai" "tokyo" }}
+{{- if not (regexMatch "^https://(10\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.|192\\.168\\.)[0-9.]+:9443$" (get $.Values.metricsTargets $cluster)) }}
+{{- fail "Grafana queries must use the regional private TLS gateway" }}
+{{- end }}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nt548-grafana
+data:
+  datasources.yaml: |
+    apiVersion: 1
+    datasources:
+      {{- range $cluster, $target := .Values.metricsTargets }}
+      - name: {{ $cluster }}
+        uid: {{ $cluster }}
+        type: prometheus
+        access: proxy
+        url: {{ $target | quote }}
+        basicAuth: true
+        basicAuthUser: nt548-reader
+        isDefault: {{ eq $cluster "singapore" }}
+        jsonData:
+          tlsAuthWithCACert: true
+        secureJsonData:
+          basicAuthPassword: ${METRICS_{{ upper $cluster }}_PASSWORD}
+          tlsCACert: ${METRICS_CA}
+      {{- end }}
+  dashboards.yaml: |
+    apiVersion: 1
+    providers:
+      - name: NT548
+        type: file
+        options:
+          path: /etc/nt548-dashboard
+  platform.json: |
+    {"uid":"nt548-platform","title":"NT548 regional platform","schemaVersion":39,"panels":[
+    {{- $panels := list
+       (dict "label" "Estimated deployment cost (USD)" "query" "nt548_estimated_cost_usd")
+       (dict "label" "Actual tagged incurred cost (USD)" "query" "nt548_actual_cost_usd")
+       (dict "label" "Predicted mean latency (ms)" "query" "nt548_predicted_latency_ms")
+       (dict "label" "Measured regional HTTPS latency (ms)" "query" "probe_duration_seconds * 1000")
+       (dict "label" "Observed traffic by served region" "query" "sum by (aws_region) (rate(nt548_demo_requests_total[5m]))")
+       (dict "label" "Kubernetes workers" "query" "count(kube_node_labels{label_platform_nt548_pool!=\"\"})")
+       (dict "label" "Planned workers" "query" "nt548_desired_workers")
+       (dict "label" "Node CPU utilisation" "query" "1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))")
+       (dict "label" "Optimizer solve time (s)" "query" "nt548_optimizer_seconds") }}
+    {{- range $i, $panel := $panels }}
+    {{- if $i }},{{ end }}
+      {"id":{{ add 1 $i }},"title":{{ $panel.label | toJson }},"type":"timeseries",
+       "gridPos":{"x":0,"y":{{ mul $i 8 }},"w":24,"h":8},"targets":[
+       {{- range $j, $d := list "singapore" "mumbai" "tokyo" }}
+       {{- if $j }},{{ end }}
+       {"refId":"{{ $d }}","datasource":{"type":"prometheus","uid":"{{ $d }}"},"expr":{{ $panel.query | toJson }}}
+       {{- end }}]}
+    {{- end }}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nt548-grafana
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: nt548-grafana}
+  template:
+    metadata:
+      labels: {app: nt548-grafana}
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        node-role.kubernetes.io/control-plane: "true"
+      tolerations:
+        - {key: platform.nt548/control-plane, operator: Equal, value: "true", effect: NoSchedule}
+      containers:
+        - name: grafana
+          image: {{ required "pin Grafana image digest" .Values.grafanaImage | quote }}
+          ports: [{name: http, containerPort: 3000}]
+          securityContext: {runAsNonRoot: true, runAsUser: 472, allowPrivilegeEscalation: false}
+          resources:
+            requests: {cpu: 80m, memory: 128Mi}
+            limits: {cpu: 400m, memory: 384Mi}
+          envFrom:
+            - secretRef: {name: nt548-grafana-environment}
+          env:
+            - {name: GF_AUTH_ANONYMOUS_ENABLED, value: "false"}
+            - {name: GF_USERS_ALLOW_SIGN_UP, value: "false"}
+          volumeMounts:
+            - {name: config, mountPath: /etc/grafana/provisioning/datasources/datasources.yaml, subPath: datasources.yaml}
+            - {name: config, mountPath: /etc/grafana/provisioning/dashboards/dashboards.yaml, subPath: dashboards.yaml}
+            - {name: config, mountPath: /etc/nt548-dashboard/platform.json, subPath: platform.json}
+      volumes:
+        - name: config
+          configMap: {name: nt548-grafana}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nt548-grafana
+spec:
+  selector: {app: nt548-grafana}
+  ports: [{name: http, port: 3000, targetPort: http}]
+{{- end }}
+

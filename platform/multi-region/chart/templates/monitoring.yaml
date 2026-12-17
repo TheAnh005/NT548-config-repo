@@ -1,0 +1,196 @@
+{{- $cluster := required "cluster required" .Values.cluster }}
+{{- $region := required "awsRegion required" .Values.awsRegion }}
+{{- if ne (get (dict "singapore" "ap-southeast-1" "mumbai" "ap-south-1" "tokyo" "ap-northeast-1") $cluster) $region }}
+{{- fail "cluster and AWS region must match" }}
+{{- end }}
+{{- if and .Values.grafanaEnabled (ne $cluster "singapore") }}
+{{- fail "central Grafana belongs in Singapore" }}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nt548-blackbox
+data:
+  blackbox.yml: |
+    modules:
+      https:
+        prober: http
+        timeout: 5s
+        http:
+          fail_if_not_ssl: true
+          follow_redirects: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nt548-blackbox
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: nt548-blackbox}
+  template:
+    metadata:
+      labels: {app: nt548-blackbox}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: blackbox
+          image: {{ required "pin Blackbox image digest" .Values.blackboxImage | quote }}
+          args: ["--config.file=/config/blackbox.yml"]
+          ports: [{name: http, containerPort: 9115}]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {cpu: 100m, memory: 96Mi}
+          volumeMounts:
+            - {name: config, mountPath: /config, readOnly: true}
+      volumes:
+        - name: config
+          configMap: {name: nt548-blackbox}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nt548-blackbox
+spec:
+  selector: {app: nt548-blackbox}
+  ports: [{name: http, port: 9115, targetPort: http}]
+{{- if .Values.regionalTargets }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: nt548-regional-https
+spec:
+  interval: 30s
+  module: https
+  prober:
+    url: "nt548-blackbox.{{ .Release.Namespace }}.svc:9115"
+  targets:
+    staticConfig:
+      labels:
+        origin_cluster: {{ $cluster | quote }}
+        origin_aws_region: {{ $region | quote }}
+      static:
+        {{- range .Values.regionalTargets }}
+        - {{ . | quote }}
+        {{- end }}
+{{- end }}
+{{- if .Values.workloadNamespaces }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: nt548-workloads
+spec:
+  namespaceSelector:
+    matchNames: {{ .Values.workloadNamespaces | toJson }}
+  selector:
+    matchExpressions:
+      - {key: app.kubernetes.io/name, operator: Exists}
+  podMetricsEndpoints:
+    - path: /metrics
+      port: http
+      interval: 15s
+      relabelings:
+        - {targetLabel: cluster, replacement: {{ $cluster | quote }}}
+        - {targetLabel: cluster_region, replacement: {{ $region | quote }}}
+        - {sourceLabels: [__meta_kubernetes_pod_label_app_kubernetes_io_name], targetLabel: service}
+{{- end }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nt548-metrics-gateway
+data:
+  default.conf: |
+    server {
+      listen 9443 ssl;
+      ssl_certificate /tls/tls.crt;
+      ssl_certificate_key /tls/tls.key;
+      auth_basic "NT548 regional metrics";
+      auth_basic_user_file /auth/htpasswd;
+      location ~ ^/api/v1/(query|query_range|labels|label/[^/]+/values|series|metadata)$ {
+        limit_except GET POST { deny all; }
+        proxy_pass http://{{ .Values.prometheusService }}.{{ .Release.Namespace }}.svc:9090;
+        proxy_set_header Authorization "";
+      }
+      location / { return 404; }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nt548-metrics-gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: nt548-metrics-gateway}
+  template:
+    metadata:
+      labels: {app: nt548-metrics-gateway}
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        node-role.kubernetes.io/control-plane: "true"
+      tolerations:
+        - {key: platform.nt548/control-plane, operator: Equal, value: "true", effect: NoSchedule}
+      containers:
+        - name: proxy
+          image: {{ required "pin private gateway image digest" .Values.proxyImage | quote }}
+          ports:
+            - {name: https, containerPort: 9443, hostPort: 9443}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 101
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {cpu: 100m, memory: 96Mi}
+          volumeMounts:
+            - {name: proxy-config, mountPath: /etc/nginx/conf.d, readOnly: true}
+            - {name: tls, mountPath: /tls, readOnly: true}
+            - {name: auth, mountPath: /auth, readOnly: true}
+      volumes:
+        - name: proxy-config
+          configMap: {name: nt548-metrics-gateway}
+        - name: tls
+          secret: {secretName: nt548-metrics-tls}
+        - name: auth
+          secret: {secretName: nt548-metrics-auth}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: nt548-prometheus-private
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: prometheus}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app: nt548-metrics-gateway}
+      ports:
+        - {protocol: TCP, port: 9090}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: nt548-blackbox-prometheus-only
+spec:
+  podSelector:
+    matchLabels: {app: nt548-blackbox}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: prometheus}
+      ports:
+        - {protocol: TCP, port: 9115}
+

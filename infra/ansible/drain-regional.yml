@@ -1,0 +1,43 @@
+---
+- name: Verify and drain a single regional worker
+  hosts: regional_servers
+  gather_facts: false
+  serial: 1
+  any_errors_fatal: true
+  tasks:
+    - name: Require the exact protected scale request and scope
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - drain_worker_key is match('^' ~ cluster_id ~ '-worker-(0[2-9]|[12][0-9]|3[0-2])$')
+          - drain_worker_key in groups[cluster_id]
+          - hostvars[drain_worker_key].k3s_role == 'worker'
+          - not hostvars[drain_worker_key].protected_worker
+          - hostvars[drain_worker_key].instance_id == drain_instance_id
+          - drain_node_uid | length > 0
+          - scale_plan_id is match('^[0-9a-f]{64}$')
+          - route_capacity_evidence_sha256 is match('^[0-9a-f]{64}$')
+
+    - name: Install the bounded worker drain helper
+      ansible.builtin.copy:
+        src: files/drain_worker.py
+        dest: /usr/local/sbin/nt548-drain-worker
+        mode: "0700"
+
+    - name: Cordon and evict respecting PodDisruptionBudgets
+      ansible.builtin.command:
+        argv:
+          - /usr/local/sbin/nt548-drain-worker
+          - "{{ cluster_id }}"
+          - "{{ drain_worker_key }}"
+          - "{{ drain_instance_id }}"
+          - "{{ hostvars[drain_worker_key].provider_id }}"
+          - "{{ drain_node_uid }}"
+          - "{{ scale_plan_id }}"
+          - "{{ route_capacity_evidence_sha256 }}"
+      register: drain_result
+      changed_when: drain_result.rc == 0
+
+    - name: Emit the drain receipt for the protected orchestrator
+      ansible.builtin.debug:
+        msg: "{{ drain_result.stdout | from_json }}"

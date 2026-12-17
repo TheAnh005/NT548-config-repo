@@ -1,7 +1,7 @@
 # Created by the portal for service 'voting-vote' (owner: team-voting).
 # The service team / its CI owns image.tag. Placement lives in envs/ and is written by the optimiser.
 image:
-  repository: ghcr.io/quantran2510/voting-vote
+  repository: ghcr.io/theanh005/voting-vote
   tag: "v3"
 containerPort: 80
 probes:

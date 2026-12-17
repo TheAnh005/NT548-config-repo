@@ -1,0 +1,37 @@
+---
+- name: Verify regional EC2 identities and prepare Ubuntu
+  hosts: 'regional_servers:regional_workers'
+  gather_facts: false
+  tasks:
+    - name: Prepare the regional host
+      ansible.builtin.include_role:
+        name: common
+        tasks_from: regional
+
+- name: Configure independent regional k3s servers
+  hosts: regional_servers
+  gather_facts: false
+  tasks:
+    - name: Configure and verify the server
+      ansible.builtin.include_role:
+        name: k3s_server
+        tasks_from: regional
+
+- name: Join workers to their declared regional server
+  hosts: regional_workers
+  gather_facts: false
+  tasks:
+    - name: Configure and verify the worker
+      ansible.builtin.include_role:
+        name: k3s_agent
+        tasks_from: regional
+
+- name: Verify regional capacity on the API server
+  hosts: regional_servers
+  gather_facts: false
+  tasks:
+    - name: Verify every expected node before promotion
+      ansible.builtin.include_tasks: tasks/verify-regional-node.yml
+      loop: "{{ groups[cluster_id] }}"
+      loop_control:
+        loop_var: verify_key

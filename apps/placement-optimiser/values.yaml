@@ -1,6 +1,6 @@
 # Owned by CI: the deploy job rewrites repository and tag on every merge to main.
 image:
-  repository: ghcr.io/quantran2510/placement-optimiser
+  repository: ghcr.io/theanh005/placement-optimiser
   tag: "5d715bf"
 containerPort: 8000
 probes:
@@ -10,10 +10,4 @@ resources:
   limits: {cpu: 500m, memory: 512Mi}
 env:
   - name: PORTAL_REPO
-    value: QuanTran2510/NT548-config-repo
-  - name: GITHUB_TOKEN
-    valueFrom:
-      secretKeyRef:
-        name: portal-github
-        key: token
-        optional: true
+    value: TheAnh005/NT548-config-repo

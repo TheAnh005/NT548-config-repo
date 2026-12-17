@@ -1,7 +1,7 @@
 # Created by the portal for service 'voting-result' (owner: team-voting).
 # The service team / its CI owns image.tag. Placement lives in envs/ and is written by the optimiser.
 image:
-  repository: ghcr.io/quantran2510/voting-result
+  repository: ghcr.io/theanh005/voting-result
   tag: "v4"
 containerPort: 80
 probes:
@@ -12,4 +12,7 @@ env:
   - name: POSTGRES_USER
     value: "postgres"
   - name: POSTGRES_PASSWORD
-    value: "postgres"
+    valueFrom:
+      secretKeyRef:
+        name: voting-result-db
+        key: password

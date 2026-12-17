@@ -7,7 +7,7 @@
   "rps_per_active_user": 0.1,
   "min_replicas": 2,
   "image": {
-    "repository": "ghcr.io/quantran2510/voting-vote",
+    "repository": "ghcr.io/theanh005/voting-vote",
     "tag": "v1"
   },
   "port": 80,

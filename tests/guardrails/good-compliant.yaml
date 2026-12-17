@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: app
-        image: ghcr.io/quantran2510/placement-optimiser:abc1234
+        image: ghcr.io/theanh005/placement-optimiser:abc1234
         resources:
           requests:
             cpu: 25m

@@ -1,0 +1,12 @@
+server: "https://{{ server_ip }}:6443"
+token-file: /etc/rancher/k3s/join-token
+node-name: "{{ node_key }}"
+node-ip: "{{ private_ip }}"
+node-label:
+  - "platform.nt548/cluster-id={{ cluster_id }}"
+  - "topology.kubernetes.io/region={{ aws_region }}"
+  - "topology.kubernetes.io/zone={{ az }}"
+  - "platform.nt548/pool={{ cluster_id }}"
+kubelet-arg:
+  - "provider-id={{ provider_id }}"
+

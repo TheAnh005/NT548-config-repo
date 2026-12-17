@@ -1,0 +1,75 @@
+---
+- name: Wait for SSM and Python
+  ansible.builtin.wait_for_connection:
+    timeout: 600
+
+- name: Request a short-lived IMDSv2 session
+  ansible.builtin.uri:
+    url: http://169.254.169.254/latest/api/token
+    method: PUT
+    headers:
+      X-aws-ec2-metadata-token-ttl-seconds: "60"
+    return_content: true
+    use_proxy: false
+  register: common_imds_token
+  no_log: true
+
+- name: Read the instance identity document
+  ansible.builtin.uri:
+    url: http://169.254.169.254/latest/dynamic/instance-identity/document
+    headers:
+      X-aws-ec2-metadata-token: "{{ common_imds_token.content }}"
+    return_content: true
+    use_proxy: false
+  register: common_instance_document
+  no_log: true
+
+- name: Verify the target EC2 identity
+  ansible.builtin.assert:
+    that:
+      - common_instance_document.json.instanceId == instance_id
+      - common_instance_document.json.instanceType == instance_type
+      - common_instance_document.json.region == aws_region
+      - common_instance_document.json.availabilityZone == az
+      - common_instance_document.json.privateIp == private_ip
+      - common_instance_document.json.architecture == 'x86_64'
+
+- name: Route Ubuntu mirror requests over HTTPS
+  ansible.builtin.replace:
+    path: /etc/apt/sources.list.d/ubuntu.sources
+    regexp: 'http://'
+    replace: 'https://'
+
+- name: Install base and secret retrieval packages
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - curl
+      - python3-boto3
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+    lock_timeout: 180
+
+- name: Create the private regional k3s configuration directory
+  ansible.builtin.file:
+    path: /etc/rancher/k3s
+    state: directory
+    mode: "0700"
+
+- name: Install the on-instance token writer
+  ansible.builtin.copy:
+    src: regional_token.py
+    dest: /usr/local/sbin/nt548-regional-token
+    mode: "0700"
+
+- name: Download the approved k3s installation script
+  ansible.builtin.get_url:
+    url: https://get.k3s.io
+    dest: /usr/local/sbin/nt548-k3s-install
+    mode: "0700"
+    checksum: "sha256:{{ installer_sha256 }}"
+  register: common_installer_download
+  retries: 5
+  delay: 10
+  until: common_installer_download is succeeded

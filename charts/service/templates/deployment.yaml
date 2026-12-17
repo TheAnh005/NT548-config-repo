@@ -1,7 +1,25 @@
+{{- if not (has .Values.deploymentMode (list "legacy" "optimized" "calibration")) }}
+{{- fail "unknown deploymentMode" }}
+{{- end }}
+{{- if ne .Values.deploymentMode "legacy" }}
+{{- if not (has .Values.awsRegion (list "ap-southeast-1" "ap-south-1" "ap-northeast-1")) }}
+{{- fail "regional workload requires an approved AWS region" }}
+{{- end }}
+{{- end }}
+{{- if eq .Values.deploymentMode "optimized" }}
+{{- if not (and (regexMatch "^[a-f0-9]{64}$" .Values.planId) (regexMatch "^[a-f0-9]{64}$" .Values.snapshotId)) }}
+{{- fail "optimized deployment requires planId and snapshotId hashes" }}
+{{- end }}
+{{- end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "service.fullname" . }}
+  {{- if eq .Values.deploymentMode "optimized" }}
+  annotations:
+    placement.nt548/plan-id: {{ .Values.planId | quote }}
+    placement.nt548/snapshot-id: {{ .Values.snapshotId | quote }}
+  {{- end }}
   labels:
     {{- include "service.labels" . | nindent 4 }}
     placement/site: {{ required "values.site is required" .Values.site | quote }}
@@ -12,12 +30,23 @@ spec:
       {{- include "service.selectorLabels" . | nindent 6 }}
   template:
     metadata:
+      {{- if ne .Values.deploymentMode "legacy" }}
+      annotations:
+        placement.nt548/deployment-mode: {{ .Values.deploymentMode | quote }}
+        {{- if eq .Values.deploymentMode "optimized" }}
+        placement.nt548/plan-id: {{ .Values.planId | quote }}
+        placement.nt548/snapshot-id: {{ .Values.snapshotId | quote }}
+        {{- else }}
+        placement.nt548/calibration-id: {{ required "calibrationId required" .Values.calibrationId | quote }}
+        {{- end }}
+      {{- end }}
       labels:
         {{- include "service.selectorLabels" . | nindent 8 }}
         {{- with .Values.podLabels }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
     spec:
+      automountServiceAccountToken: {{ .Values.automountServiceAccountToken }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
@@ -29,9 +58,19 @@ spec:
           ports:
             - name: http
               containerPort: {{ .Values.containerPort }}
-          {{- with .Values.env }}
+          {{- if or .Values.env (ne .Values.deploymentMode "legacy") }}
           env:
+            {{- if ne .Values.deploymentMode "legacy" }}
+            - name: AWS_REGION
+              value: {{ required "awsRegion required" .Values.awsRegion | quote }}
+            - name: CLUSTER_ID
+              value: {{ required "clusterId required" .Values.clusterId | quote }}
+            - name: DEPLOYMENT_MODE
+              value: {{ .Values.deploymentMode | quote }}
+            {{- end }}
+            {{- with .Values.env }}
             {{- toYaml . | nindent 12 }}
+            {{- end }}
           {{- end }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
@@ -39,11 +78,11 @@ spec:
             {{- toYaml (required "resources must be set" .Values.resources) | nindent 12 }}
           readinessProbe:
             httpGet:
-              path: {{ .Values.probes.path }}
+              path: {{ default .Values.probes.path .Values.probes.readinessPath | quote }}
               port: http
             initialDelaySeconds: {{ .Values.probes.initialDelaySeconds }}
           livenessProbe:
             httpGet:
-              path: {{ .Values.probes.path }}
+              path: {{ default .Values.probes.path .Values.probes.livenessPath | quote }}
               port: http
             initialDelaySeconds: {{ add .Values.probes.initialDelaySeconds 10 }}

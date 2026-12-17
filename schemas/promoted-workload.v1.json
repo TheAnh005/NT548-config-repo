@@ -1,0 +1,252 @@
+{
+  "$defs": {
+    "PromotionEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "approved_revision": {
+          "pattern": "^[0-9a-f]{40}$",
+          "title": "Approved Revision",
+          "type": "string"
+        },
+        "checked_at": {
+          "format": "date-time",
+          "title": "Checked At",
+          "type": "string"
+        },
+        "cluster_id": {
+          "pattern": "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$",
+          "title": "Cluster Id",
+          "type": "string"
+        },
+        "image_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Image Digest",
+          "type": "string"
+        },
+        "plan_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "readiness_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Readiness Hash",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "service_id": {
+          "pattern": "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$",
+          "title": "Service Id",
+          "type": "string"
+        },
+        "snapshot_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Snapshot Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "approved_revision",
+        "checked_at",
+        "cluster_id",
+        "image_digest",
+        "plan_id",
+        "readiness_hash",
+        "schema_version",
+        "service_id",
+        "snapshot_id"
+      ],
+      "title": "PromotionEvidence",
+      "type": "object"
+    },
+    "WorkloadValues": {
+      "additionalProperties": false,
+      "properties": {
+        "aws_region": {
+          "enum": [
+            "ap-southeast-1",
+            "ap-south-1",
+            "ap-northeast-1"
+          ],
+          "title": "Aws Region",
+          "type": "string"
+        },
+        "cluster_id": {
+          "pattern": "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$",
+          "title": "Cluster Id",
+          "type": "string"
+        },
+        "container_port": {
+          "maximum": 65535,
+          "minimum": 1,
+          "title": "Container Port",
+          "type": "integer"
+        },
+        "cpu_limit_mcpu": {
+          "exclusiveMinimum": 0,
+          "title": "Cpu Limit Mcpu",
+          "type": "integer"
+        },
+        "cpu_mcpu": {
+          "exclusiveMinimum": 0,
+          "title": "Cpu Mcpu",
+          "type": "integer"
+        },
+        "image_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Image Digest",
+          "type": "string"
+        },
+        "image_repository": {
+          "pattern": "^(?:ghcr\\.io/theanh005/|docker\\.io/nginxinc/)[a-z0-9]+(?:[._/-][a-z0-9]+)*$",
+          "title": "Image Repository",
+          "type": "string"
+        },
+        "liveness_path": {
+          "maxLength": 120,
+          "pattern": "^/[a-zA-Z0-9/_-]*$",
+          "title": "Liveness Path",
+          "type": "string"
+        },
+        "memory_limit_mib": {
+          "exclusiveMinimum": 0,
+          "title": "Memory Limit Mib",
+          "type": "integer"
+        },
+        "memory_mib": {
+          "exclusiveMinimum": 0,
+          "title": "Memory Mib",
+          "type": "integer"
+        },
+        "readiness_path": {
+          "maxLength": 120,
+          "pattern": "^/[a-zA-Z0-9/_-]*$",
+          "title": "Readiness Path",
+          "type": "string"
+        },
+        "replicas": {
+          "exclusiveMinimum": 0,
+          "title": "Replicas",
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "service_id": {
+          "pattern": "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$",
+          "title": "Service Id",
+          "type": "string"
+        },
+        "worker_selector": {
+          "minProperties": 1,
+          "patternProperties": {
+            "^(?:[a-z0-9.-]+/)?[A-Za-z0-9_.-]+$": {
+              "pattern": "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$",
+              "type": "string"
+            }
+          },
+          "title": "Worker Selector",
+          "type": "object"
+        }
+      },
+      "required": [
+        "aws_region",
+        "cluster_id",
+        "container_port",
+        "cpu_limit_mcpu",
+        "cpu_mcpu",
+        "image_digest",
+        "image_repository",
+        "liveness_path",
+        "memory_limit_mib",
+        "memory_mib",
+        "readiness_path",
+        "replicas",
+        "schema_version",
+        "service_id",
+        "worker_selector"
+      ],
+      "title": "WorkloadValues",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "aws_region": {
+      "enum": [
+        "ap-southeast-1",
+        "ap-south-1",
+        "ap-northeast-1"
+      ],
+      "title": "Aws Region",
+      "type": "string"
+    },
+    "cluster_id": {
+      "pattern": "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$",
+      "title": "Cluster Id",
+      "type": "string"
+    },
+    "evidence": {
+      "$ref": "#/$defs/PromotionEvidence"
+    },
+    "kind": {
+      "const": "PromotedWorkload",
+      "default": "PromotedWorkload",
+      "title": "Kind",
+      "type": "string"
+    },
+    "phase": {
+      "const": "promoted",
+      "default": "promoted",
+      "title": "Phase",
+      "type": "string"
+    },
+    "plan_id": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Plan Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "service_id": {
+      "pattern": "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$",
+      "title": "Service Id",
+      "type": "string"
+    },
+    "snapshot_id": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Snapshot Id",
+      "type": "string"
+    },
+    "workload": {
+      "$ref": "#/$defs/WorkloadValues"
+    }
+  },
+  "required": [
+    "aws_region",
+    "cluster_id",
+    "evidence",
+    "kind",
+    "phase",
+    "plan_id",
+    "schema_version",
+    "service_id",
+    "snapshot_id",
+    "workload"
+  ],
+  "title": "PromotedWorkload",
+  "type": "object"
+}

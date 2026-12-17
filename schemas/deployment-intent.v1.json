@@ -1,0 +1,467 @@
+{
+  "$defs": {
+    "CostLedger": {
+      "additionalProperties": false,
+      "properties": {
+        "added_workers_microusd": {
+          "minimum": 0,
+          "title": "Added Workers Microusd",
+          "type": "integer"
+        },
+        "fixed_microusd": {
+          "minimum": 0,
+          "title": "Fixed Microusd",
+          "type": "integer"
+        },
+        "incremental_microusd": {
+          "title": "Incremental Microusd",
+          "type": "integer"
+        },
+        "retained_workers_microusd": {
+          "minimum": 0,
+          "title": "Retained Workers Microusd",
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "total_microusd": {
+          "minimum": 0,
+          "title": "Total Microusd",
+          "type": "integer"
+        },
+        "transition_microusd": {
+          "minimum": 0,
+          "title": "Transition Microusd",
+          "type": "integer"
+        },
+        "usage_microusd": {
+          "minimum": 0,
+          "title": "Usage Microusd",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "added_workers_microusd",
+        "fixed_microusd",
+        "incremental_microusd",
+        "retained_workers_microusd",
+        "schema_version",
+        "total_microusd",
+        "transition_microusd",
+        "usage_microusd"
+      ],
+      "title": "CostLedger",
+      "type": "object"
+    },
+    "OptimizationPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "allocations": {
+          "patternProperties": {
+            "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$": {
+              "patternProperties": {
+                "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$": {
+                  "patternProperties": {
+                    "^[a-z0-9][a-z0-9-]{0,62}$": {
+                      "exclusiveMinimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "title": "Allocations",
+          "type": "object"
+        },
+        "base_revision": {
+          "pattern": "^[0-9a-f]{40}$",
+          "title": "Base Revision",
+          "type": "string"
+        },
+        "cost": {
+          "$ref": "#/$defs/CostLedger"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "objective": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Objective",
+          "type": "array"
+        },
+        "plan_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "routes": {
+          "patternProperties": {
+            "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$": {
+              "pattern": "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$",
+              "type": "string"
+            }
+          },
+          "title": "Routes",
+          "type": "object"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "snapshot_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Snapshot Id",
+          "type": "string"
+        },
+        "solver": {
+          "enum": [
+            "ilp",
+            "greedy",
+            "exhaustive"
+          ],
+          "title": "Solver",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "OPTIMAL",
+            "FEASIBLE_LIMIT",
+            "FEASIBLE_HEURISTIC"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "worker_counts": {
+          "patternProperties": {
+            "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "title": "Worker Counts",
+          "type": "object"
+        }
+      },
+      "required": [
+        "allocations",
+        "base_revision",
+        "cost",
+        "created_at",
+        "objective",
+        "plan_id",
+        "routes",
+        "schema_version",
+        "snapshot_id",
+        "solver",
+        "status",
+        "worker_counts"
+      ],
+      "title": "OptimizationPlan",
+      "type": "object"
+    },
+    "ValidationResult": {
+      "additionalProperties": false,
+      "properties": {
+        "checked_at": {
+          "format": "date-time",
+          "title": "Checked At",
+          "type": "string"
+        },
+        "errors": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Errors",
+          "type": "array"
+        },
+        "plan_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "runtime_required": {
+          "const": true,
+          "default": true,
+          "title": "Runtime Required",
+          "type": "boolean"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "snapshot_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Snapshot Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "VALIDATED",
+            "DATA_BLOCKED",
+            "CONSTRAINT_VIOLATION"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "checked_at",
+        "errors",
+        "plan_id",
+        "runtime_required",
+        "schema_version",
+        "snapshot_id",
+        "status"
+      ],
+      "title": "ValidationResult",
+      "type": "object"
+    },
+    "WorkloadValues": {
+      "additionalProperties": false,
+      "properties": {
+        "aws_region": {
+          "enum": [
+            "ap-southeast-1",
+            "ap-south-1",
+            "ap-northeast-1"
+          ],
+          "title": "Aws Region",
+          "type": "string"
+        },
+        "cluster_id": {
+          "pattern": "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$",
+          "title": "Cluster Id",
+          "type": "string"
+        },
+        "container_port": {
+          "maximum": 65535,
+          "minimum": 1,
+          "title": "Container Port",
+          "type": "integer"
+        },
+        "cpu_limit_mcpu": {
+          "exclusiveMinimum": 0,
+          "title": "Cpu Limit Mcpu",
+          "type": "integer"
+        },
+        "cpu_mcpu": {
+          "exclusiveMinimum": 0,
+          "title": "Cpu Mcpu",
+          "type": "integer"
+        },
+        "image_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Image Digest",
+          "type": "string"
+        },
+        "image_repository": {
+          "pattern": "^(?:ghcr\\.io/theanh005/|docker\\.io/nginxinc/)[a-z0-9]+(?:[._/-][a-z0-9]+)*$",
+          "title": "Image Repository",
+          "type": "string"
+        },
+        "liveness_path": {
+          "maxLength": 120,
+          "pattern": "^/[a-zA-Z0-9/_-]*$",
+          "title": "Liveness Path",
+          "type": "string"
+        },
+        "memory_limit_mib": {
+          "exclusiveMinimum": 0,
+          "title": "Memory Limit Mib",
+          "type": "integer"
+        },
+        "memory_mib": {
+          "exclusiveMinimum": 0,
+          "title": "Memory Mib",
+          "type": "integer"
+        },
+        "readiness_path": {
+          "maxLength": 120,
+          "pattern": "^/[a-zA-Z0-9/_-]*$",
+          "title": "Readiness Path",
+          "type": "string"
+        },
+        "replicas": {
+          "exclusiveMinimum": 0,
+          "title": "Replicas",
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "service_id": {
+          "pattern": "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$",
+          "title": "Service Id",
+          "type": "string"
+        },
+        "worker_selector": {
+          "minProperties": 1,
+          "patternProperties": {
+            "^(?:[a-z0-9.-]+/)?[A-Za-z0-9_.-]+$": {
+              "pattern": "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$",
+              "type": "string"
+            }
+          },
+          "title": "Worker Selector",
+          "type": "object"
+        }
+      },
+      "required": [
+        "aws_region",
+        "cluster_id",
+        "container_port",
+        "cpu_limit_mcpu",
+        "cpu_mcpu",
+        "image_digest",
+        "image_repository",
+        "liveness_path",
+        "memory_limit_mib",
+        "memory_mib",
+        "readiness_path",
+        "replicas",
+        "schema_version",
+        "service_id",
+        "worker_selector"
+      ],
+      "title": "WorkloadValues",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "base_revision": {
+      "pattern": "^[0-9a-f]{40}$",
+      "title": "Base Revision",
+      "type": "string"
+    },
+    "kind": {
+      "const": "DeploymentIntent",
+      "default": "DeploymentIntent",
+      "title": "Kind",
+      "type": "string"
+    },
+    "phase": {
+      "const": "prepare",
+      "default": "prepare",
+      "title": "Phase",
+      "type": "string"
+    },
+    "plan": {
+      "$ref": "#/$defs/OptimizationPlan"
+    },
+    "plan_id": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Plan Id",
+      "type": "string"
+    },
+    "routing": {
+      "patternProperties": {
+        "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$": {
+          "patternProperties": {
+            "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$": {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "title": "Routing",
+      "type": "object"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "snapshot_id": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Snapshot Id",
+      "type": "string"
+    },
+    "valid_until": {
+      "format": "date-time",
+      "title": "Valid Until",
+      "type": "string"
+    },
+    "validation": {
+      "$ref": "#/$defs/ValidationResult"
+    },
+    "workers": {
+      "patternProperties": {
+        "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$": {
+          "items": {
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "title": "Workers",
+      "type": "object"
+    },
+    "workloads": {
+      "patternProperties": {
+        "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$": {
+          "patternProperties": {
+            "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$": {
+              "$ref": "#/$defs/WorkloadValues"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "title": "Workloads",
+      "type": "object"
+    }
+  },
+  "required": [
+    "base_revision",
+    "kind",
+    "phase",
+    "plan",
+    "plan_id",
+    "routing",
+    "schema_version",
+    "snapshot_id",
+    "valid_until",
+    "validation",
+    "workers",
+    "workloads"
+  ],
+  "title": "DeploymentIntent",
+  "type": "object"
+}

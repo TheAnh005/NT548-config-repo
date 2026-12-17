@@ -3,12 +3,19 @@
 #   envs/<service>-<site>/values.yaml (owned by the optimiser: replicaCount, nodeSelector)
 service: ""            # set by envs/*/values.yaml
 site: ""               # set by envs/*/values.yaml
+deploymentMode: legacy
+clusterId: ""
+awsRegion: ""
+planId: ""
+snapshotId: ""
+calibrationId: ""
 
 replicaCount: 1
 
 image:
   repository: ""       # required
   tag: ""              # required, must not be "latest"
+  digest: ""
   pullPolicy: IfNotPresent
 
 containerPort: 8080
@@ -28,6 +35,8 @@ securityContext:
 
 probes:
   path: /
+  readinessPath: ""
+  livenessPath: ""
   initialDelaySeconds: 3
 
 nodeSelector: {}
@@ -35,3 +44,4 @@ podLabels: {}
 
 # Extra environment variables (list of Kubernetes EnvVar). Used by the optimiser pod for the portal.
 env: []
+automountServiceAccountToken: false
