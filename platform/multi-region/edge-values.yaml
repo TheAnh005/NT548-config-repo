@@ -1,0 +1,27 @@
+deployment:
+  replicas: 1
+service:
+  enabled: false
+ports:
+  traefik:
+    expose:
+      default: false
+  web:
+    expose:
+      default: false
+  websecure:
+    hostPort: 443
+ingressRoute:
+  dashboard:
+    enabled: false
+nodeSelector:
+  node-role.kubernetes.io/control-plane: "true"
+tolerations:
+  - key: platform.nt548/control-plane
+    operator: Equal
+    value: "true"
+    effect: NoSchedule
+resources:
+  requests: {cpu: 60m, memory: 80Mi}
+  limits: {cpu: 300m, memory: 192Mi}
+

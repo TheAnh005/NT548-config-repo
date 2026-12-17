@@ -1,0 +1,30 @@
+name: gitops-contract
+
+on:
+  pull_request:
+    paths:
+      - 'intents/**'
+      - 'promoted/**'
+      - 'calibration/**'
+      - 'schemas/**'
+      - 'scripts/check_gitops.py'
+      - 'argocd/**'
+      - 'charts/service/**'
+      - '.github/workflows/gitops-contract.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install jsonschema==4.25.1
+      - run: python scripts/check_gitops.py
+

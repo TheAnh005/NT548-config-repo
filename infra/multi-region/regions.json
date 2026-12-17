@@ -1,0 +1,47 @@
+{
+  "ap-southeast-1": {
+    "region": "ap-southeast-1",
+    "cluster": "singapore",
+    "ami": "ami-0a62fb279d5f0d05e",
+    "server_type": "t3.large",
+    "worker_type": "t3.medium",
+    "server_disk": 30,
+    "worker_disk": 25,
+    "reference_quota": 16,
+    "vpc": "10.64.16.0/20",
+    "subnet": "10.64.16.0/24",
+    "pods": "10.41.0.0/16",
+    "services": "10.51.0.0/16",
+    "base_worker": "singapore-worker-01"
+  },
+  "ap-south-1": {
+    "region": "ap-south-1",
+    "cluster": "mumbai",
+    "ami": "ami-07a348a62693d5f3f",
+    "server_type": "t3.medium",
+    "worker_type": "t3.medium",
+    "server_disk": 20,
+    "worker_disk": 20,
+    "reference_quota": 5,
+    "vpc": "10.64.32.0/20",
+    "subnet": "10.64.32.0/24",
+    "pods": "10.42.0.0/16",
+    "services": "10.52.0.0/16",
+    "base_worker": "mumbai-worker-01"
+  },
+  "ap-northeast-1": {
+    "region": "ap-northeast-1",
+    "cluster": "tokyo",
+    "ami": "ami-007f48aa12f9dbe17",
+    "server_type": "t3.medium",
+    "worker_type": "t3.medium",
+    "server_disk": 20,
+    "worker_disk": 20,
+    "reference_quota": 5,
+    "vpc": "10.64.48.0/20",
+    "subnet": "10.64.48.0/24",
+    "pods": "10.43.0.0/16",
+    "services": "10.53.0.0/16",
+    "base_worker": "tokyo-worker-01"
+  }
+}

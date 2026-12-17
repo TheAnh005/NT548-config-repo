@@ -1,0 +1,42 @@
+---
+- name: Materialize an agent-only token pinned to the intended server CA
+  ansible.builtin.command:
+    argv:
+      - /usr/local/sbin/nt548-regional-token
+      - "{{ join_secret_arn }}"
+      - "{{ aws_region }}"
+      - /etc/rancher/k3s/join-token
+      - --ca-hash
+      - "{{ hostvars[cluster_server].k3s_server_ca.stat.checksum }}"
+  register: k3s_agent_token
+  no_log: true
+  retries: 5
+  delay: 5
+  until: k3s_agent_token is succeeded
+  changed_when: k3s_agent_token.stdout == 'changed'
+
+- name: Configure the worker for its own regional cluster
+  ansible.builtin.template:
+    src: regional-agent.yml.j2
+    dest: /etc/rancher/k3s/config.yaml
+    mode: "0600"
+  register: k3s_agent_config
+
+- name: Install the approved k3s agent version
+  ansible.builtin.command:
+    argv: [/usr/local/sbin/nt548-k3s-install, agent]
+    creates: /etc/systemd/system/k3s-agent.service
+  environment:
+    INSTALL_K3S_VERSION: "{{ k3s_version }}"
+
+- name: Check installed k3s agent version
+  ansible.builtin.command: /usr/local/bin/k3s --version
+  register: k3s_agent_installed_version
+  changed_when: false
+  failed_when: k3s_version not in k3s_agent_installed_version.stdout_lines[0].split()
+
+- name: Enable the worker and reload changed configuration
+  ansible.builtin.systemd:
+    name: k3s-agent
+    enabled: true
+    state: "{{ 'restarted' if k3s_agent_config.changed or k3s_agent_token.changed else 'started' }}"

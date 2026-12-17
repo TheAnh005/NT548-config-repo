@@ -24,10 +24,10 @@ with tempfile.TemporaryDirectory() as tmp:
     meta = step("build", "Validate the service name")
     for svc, image_name, valid in [("shop-cart", "", True), ("Shop", "", False), ("shop_cart", "", False), ("a" * 41, "", False), ("1shop", "", False), ("shop-cart", "cart-api", True)]:
         out = Path(tmp) / "out"; out.write_text("")
-        r = run(meta, {"SERVICE": svc, "IMAGE_NAME": image_name, "GITHUB_REPOSITORY_OWNER": "QuanTran2510", "GITHUB_SHA": "abcdef0123456789", "GITHUB_OUTPUT": str(out)}, tmp)
+        r = run(meta, {"SERVICE": svc, "IMAGE_NAME": image_name, "GITHUB_REPOSITORY_OWNER": "TheAnh005", "GITHUB_SHA": "abcdef0123456789", "GITHUB_OUTPUT": str(out)}, tmp)
         check(f"name {svc[:12]!r} image_name={image_name!r} -> {'accepted' if valid else 'rejected'}", (r.returncode == 0) == valid, r.stderr)
         if valid:
-            want = f"image=ghcr.io/quantran2510/{image_name or svc}\ntag=abcdef0"
+            want = f"image=ghcr.io/theanh005/{image_name or svc}\ntag=abcdef0"
             check("  output is lower-case owner + 7-char sha", out.read_text().strip() == want, out.read_text())
 
     # 2. the non-root guardrail, with docker stubbed
@@ -49,13 +49,13 @@ with tempfile.TemporaryDirectory() as tmp:
     for k, v in (("user.email", "t@t"), ("user.name", "t")): git(work / "config-repo", "config", k, v)
     deploy = step("deploy", "Point the service")
     summary = work / "summary.md"; summary.write_text("")
-    env = {"SERVICE": "shop-cart", "IMAGE": "ghcr.io/quantran2510/shop-cart", "TAG": "9f8e7d6", "GITHUB_REPOSITORY": "QuanTran2510/shop-cart", "GITHUB_SHA": "9f8e7d6aaaaaaaa", "GITHUB_STEP_SUMMARY": str(summary)}
+    env = {"SERVICE": "shop-cart", "IMAGE": "ghcr.io/theanh005/shop-cart", "TAG": "9f8e7d6", "GITHUB_REPOSITORY": "TheAnh005/shop-cart", "GITHUB_SHA": "9f8e7d6aaaaaaaa", "GITHUB_STEP_SUMMARY": str(summary)}
     r = run(deploy, env, work)
     check("deploy: exits 0", r.returncode == 0, r.stdout + r.stderr)
     values = git(remote, "show", "main:apps/shop-cart/values.yaml")
     check("deploy: repository and tag rewritten, other keys untouched",
-          "repository: ghcr.io/quantran2510/shop-cart\n" in values and 'tag: "9f8e7d6"' in values and "containerPort: 8080" in values and "path: /healthz" in values, values)
-    check("deploy: commit message names service, tag and source", git(remote, "log", "-1", "--format=%s", "main") == "ci(shop-cart): 9f8e7d6 (QuanTran2510/shop-cart@9f8e7d6)", git(remote, "log", "-1", "--format=%s", "main"))
+          "repository: ghcr.io/theanh005/shop-cart\n" in values and 'tag: "9f8e7d6"' in values and "containerPort: 8080" in values and "path: /healthz" in values, values)
+    check("deploy: commit message names service, tag and source", git(remote, "log", "-1", "--format=%s", "main") == "ci(shop-cart): 9f8e7d6 (TheAnh005/shop-cart@9f8e7d6)", git(remote, "log", "-1", "--format=%s", "main"))
     n1 = git(remote, "rev-list", "--count", "main")
     r = run(deploy, env, work)
     check("deploy: same tag again -> no new commit", r.returncode == 0 and git(remote, "rev-list", "--count", "main") == n1 and "nothing to do" in r.stdout, r.stdout)
@@ -70,6 +70,6 @@ with tempfile.TemporaryDirectory() as tmp:
     # service not registered yet -> warning + instructions, no failure
     summary.write_text("")
     r = run(deploy, {**env, "SERVICE": "not-registered"}, work)
-    check("deploy: unregistered service -> exit 0 with portal instructions", r.returncode == 0 and "not registered" in summary.read_text() and "ghcr.io/quantran2510/shop-cart" in summary.read_text() and "::warning::" in r.stdout, summary.read_text())
+    check("deploy: unregistered service -> exit 0 with portal instructions", r.returncode == 0 and "not registered" in summary.read_text() and "ghcr.io/theanh005/shop-cart" in summary.read_text() and "::warning::" in r.stdout, summary.read_text())
 print("ALL STEP CHECKS PASSED" if ok else "SOME CHECKS FAILED")
 raise SystemExit(0 if ok else 1)

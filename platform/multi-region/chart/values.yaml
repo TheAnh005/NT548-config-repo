@@ -1,0 +1,12 @@
+cluster: ""
+awsRegion: ""
+blackboxImage: ""
+proxyImage: ""
+grafanaImage: ""
+grafanaEnabled: false
+prometheusService: "prometheus-operated"
+portalService: ""
+regionalTargets: []
+workloadNamespaces: []
+metricsTargets: {}
+

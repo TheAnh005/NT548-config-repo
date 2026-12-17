@@ -1,0 +1,177 @@
+{
+  "$defs": {
+    "WorkloadValues": {
+      "additionalProperties": false,
+      "properties": {
+        "aws_region": {
+          "enum": [
+            "ap-southeast-1",
+            "ap-south-1",
+            "ap-northeast-1"
+          ],
+          "title": "Aws Region",
+          "type": "string"
+        },
+        "cluster_id": {
+          "pattern": "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$",
+          "title": "Cluster Id",
+          "type": "string"
+        },
+        "container_port": {
+          "maximum": 65535,
+          "minimum": 1,
+          "title": "Container Port",
+          "type": "integer"
+        },
+        "cpu_limit_mcpu": {
+          "exclusiveMinimum": 0,
+          "title": "Cpu Limit Mcpu",
+          "type": "integer"
+        },
+        "cpu_mcpu": {
+          "exclusiveMinimum": 0,
+          "title": "Cpu Mcpu",
+          "type": "integer"
+        },
+        "image_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Image Digest",
+          "type": "string"
+        },
+        "image_repository": {
+          "pattern": "^(?:ghcr\\.io/theanh005/|docker\\.io/nginxinc/)[a-z0-9]+(?:[._/-][a-z0-9]+)*$",
+          "title": "Image Repository",
+          "type": "string"
+        },
+        "liveness_path": {
+          "maxLength": 120,
+          "pattern": "^/[a-zA-Z0-9/_-]*$",
+          "title": "Liveness Path",
+          "type": "string"
+        },
+        "memory_limit_mib": {
+          "exclusiveMinimum": 0,
+          "title": "Memory Limit Mib",
+          "type": "integer"
+        },
+        "memory_mib": {
+          "exclusiveMinimum": 0,
+          "title": "Memory Mib",
+          "type": "integer"
+        },
+        "readiness_path": {
+          "maxLength": 120,
+          "pattern": "^/[a-zA-Z0-9/_-]*$",
+          "title": "Readiness Path",
+          "type": "string"
+        },
+        "replicas": {
+          "exclusiveMinimum": 0,
+          "title": "Replicas",
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "service_id": {
+          "pattern": "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$",
+          "title": "Service Id",
+          "type": "string"
+        },
+        "worker_selector": {
+          "minProperties": 1,
+          "patternProperties": {
+            "^(?:[a-z0-9.-]+/)?[A-Za-z0-9_.-]+$": {
+              "pattern": "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$",
+              "type": "string"
+            }
+          },
+          "title": "Worker Selector",
+          "type": "object"
+        }
+      },
+      "required": [
+        "aws_region",
+        "cluster_id",
+        "container_port",
+        "cpu_limit_mcpu",
+        "cpu_mcpu",
+        "image_digest",
+        "image_repository",
+        "liveness_path",
+        "memory_limit_mib",
+        "memory_mib",
+        "readiness_path",
+        "replicas",
+        "schema_version",
+        "service_id",
+        "worker_selector"
+      ],
+      "title": "WorkloadValues",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "calibration_id": {
+      "pattern": "^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$",
+      "title": "Calibration Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "CalibrationValues",
+      "default": "CalibrationValues",
+      "title": "Kind",
+      "type": "string"
+    },
+    "max_duration_seconds": {
+      "exclusiveMinimum": 0,
+      "maximum": 3600,
+      "title": "Max Duration Seconds",
+      "type": "integer"
+    },
+    "max_rps": {
+      "exclusiveMinimum": 0,
+      "maximum": 200,
+      "title": "Max Rps",
+      "type": "integer"
+    },
+    "mode": {
+      "const": "calibration",
+      "default": "calibration",
+      "title": "Mode",
+      "type": "string"
+    },
+    "publish_global_route": {
+      "const": false,
+      "default": false,
+      "title": "Publish Global Route",
+      "type": "boolean"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "workload": {
+      "$ref": "#/$defs/WorkloadValues"
+    }
+  },
+  "required": [
+    "calibration_id",
+    "kind",
+    "max_duration_seconds",
+    "max_rps",
+    "mode",
+    "publish_global_route",
+    "schema_version",
+    "workload"
+  ],
+  "title": "CalibrationValues",
+  "type": "object"
+}
