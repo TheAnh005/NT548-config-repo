@@ -2,21 +2,16 @@ name: gitops-contract
 
 on:
   pull_request:
-    paths:
-      - 'intents/**'
-      - 'promoted/**'
-      - 'calibration/**'
-      - 'schemas/**'
-      - 'scripts/check_gitops.py'
-      - 'argocd/**'
-      - 'charts/service/**'
-      - '.github/workflows/gitops-contract.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   validate:
+    name: gitops-contract-required
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
