@@ -2,11 +2,10 @@ name: service-ci
 
 # Reusable "golden path" CI for a service repo. A service repo calls it with a few lines
 # (see templates/service-starter/.github/workflows/ci.yml). It: runs the service's tests, builds the image,
-# refuses a root image, smoke-tests it, scans it with Trivy, pushes it to GHCR and (on the default branch) writes
-# the new tag into apps/<service>/values.yaml of the config-repo, so ArgoCD rolls it out.
+# refuses a root image, smoke-tests it, scans it with Trivy and publishes it to GHCR.
+# The regional promotion path owns deployment. Legacy config writes are disabled.
 #
 # The caller must grant:  permissions: {contents: read, packages: write}
-# and provide the secret CONFIG_REPO_TOKEN (fine-grained token: Contents read/write on the config-repo).
 
 on:
   workflow_call:
@@ -48,9 +47,9 @@ on:
         type: boolean
         default: true
       deploy:
-        description: "Update the image tag in the config-repo after pushing (default branch only)"
+        description: "Deprecated compatibility input. Direct deployment is disabled."
         type: boolean
-        default: true
+        default: false
     secrets:
       CONFIG_REPO_TOKEN:
         required: false
@@ -155,7 +154,7 @@ jobs:
           severity: HIGH,CRITICAL
 
       - name: Log in to GHCR
-        if: ${{ github.event_name == 'push' && github.ref_name == github.event.repository.default_branch }}
+        if: ${{ github.repository_owner == 'TheAnh005' && github.event_name == 'push' && github.ref_name == github.event.repository.default_branch && vars.NT548_GHCR_RELEASE_ENABLED == 'true' }}
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -163,7 +162,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Push image
-        if: ${{ github.event_name == 'push' && github.ref_name == github.event.repository.default_branch }}
+        if: ${{ github.repository_owner == 'TheAnh005' && github.event_name == 'push' && github.ref_name == github.event.repository.default_branch && vars.NT548_GHCR_RELEASE_ENABLED == 'true' }}
         env:
           IMAGE: ${{ steps.meta.outputs.image }}
           TAG: ${{ steps.meta.outputs.tag }}
@@ -179,7 +178,7 @@ jobs:
 
   deploy:
     needs: build
-    if: ${{ inputs.deploy && github.event_name == 'push' && github.ref_name == github.event.repository.default_branch }}
+    if: ${{ false }}
     runs-on: ubuntu-latest
     concurrency:
       group: deploy-${{ inputs.service }}
