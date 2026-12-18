@@ -2,29 +2,29 @@
   "aws_region": "ap-south-1",
   "cluster_id": "mumbai",
   "evidence": {
-    "approved_revision": "298b9187d52690bce7f2219b707e2273af7c688d",
-    "checked_at": "2026-12-18T07:14:53.949214Z",
+    "approved_revision": "ccaa9e8ebfa2b67c72a8b6c2cca892ceadb4a481",
+    "checked_at": "2026-12-18T07:58:03.695521Z",
     "cluster_id": "mumbai",
     "image_digest": "sha256:072090cf345788efe7dbf13ed6c6503cb80345a27c789b79fb4174e84827c558",
-    "plan_id": "cb5918d95e8962cf25c484766d829d2be478cd8f5aa257a2c522f64078a3abb6",
-    "readiness_hash": "a03aa5d176dfc317c9edf99b68d336df18f5a5f9bf67ac8767e71c25a712a686",
+    "plan_id": "16ab6bb73d0bc859308db8e486f8f4cd51240e6f328837215f44b2d199f78d73",
+    "readiness_hash": "c0b33784728bc10d92931ec399c1154c0c7f743074ba575c4b06ee7e19ffca38",
     "revalidation": {
-      "checked_at": "2026-12-18T07:14:52.577141Z",
-      "plan_id": "1e1e75a12c1745445a52209208b3860cf9f084fe7679d9d32f8598e577f4bff7",
+      "checked_at": "2026-12-18T07:58:02.525586Z",
+      "plan_id": "eb1225bf53b390caad27cf29a0ecb2b4243858e1ddce538f4deae61fec73beb5",
       "schema_version": 1,
-      "snapshot_id": "0874094c0aae7e31449b8afacc89a8bef49af1dd8924417cc10663868049ca1a",
-      "valid_until": "2026-12-18T07:16:30.654421Z"
+      "snapshot_id": "231d7a5574acd4ab3c514729c5d4fa5070ceae495fca7f51550b318748a29746",
+      "valid_until": "2026-12-18T07:59:40.313097Z"
     },
     "schema_version": 1,
     "service_id": "nt548-demo",
-    "snapshot_id": "db8cc3ae92fc1498ac1bbaf54ede7b488527d6d5e3931924126720504a300d6f"
+    "snapshot_id": "5ebd05595015679a567960418d639ef316dd461043ba4059168cfc65aa0cac48"
   },
   "kind": "PromotedWorkload",
   "phase": "promoted",
-  "plan_id": "cb5918d95e8962cf25c484766d829d2be478cd8f5aa257a2c522f64078a3abb6",
+  "plan_id": "16ab6bb73d0bc859308db8e486f8f4cd51240e6f328837215f44b2d199f78d73",
   "schema_version": 1,
   "service_id": "nt548-demo",
-  "snapshot_id": "db8cc3ae92fc1498ac1bbaf54ede7b488527d6d5e3931924126720504a300d6f",
+  "snapshot_id": "5ebd05595015679a567960418d639ef316dd461043ba4059168cfc65aa0cac48",
   "workload": {
     "aws_region": "ap-south-1",
     "cluster_id": "mumbai",
