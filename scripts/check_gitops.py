@@ -57,7 +57,12 @@ def verify_intent(path, intent):
 
     workers, workloads, routing = intent["workers"], intent["workloads"], intent["routing"]
     verify(set(workers) == set(workloads) == set(plan["worker_counts"]) and len(workers) == 3, "cluster set mismatch")
-    verify(set(routing) == set(plan["routes"]) == set(plan["allocations"]), "service set mismatch")
+    verify(set(routing) == set(plan["routes"]), "service set mismatch")
+    if routing:
+        verify(set(routing) == set(plan["allocations"]), "service set mismatch")
+    else:
+        verify(plan["objective"][1] == 0 and plan["cost"]["usage_microusd"] == 0,
+               "resource-only intent cannot declare routing costs or a latency objective")
     expected = {}
     for service_id, regions in plan["allocations"].items():
         for cluster_id, nodes in regions.items():

@@ -65,6 +65,15 @@ def scenario(stage="destroy", scope="singapore", subset=None):
 
 
 class TeardownTests(unittest.TestCase):
+    def test_extension_requires_signed_window_key(self):
+        plan, state, request = scenario()
+        request["expires_utc"] = "2026-12-18T10:00:00+00:00"
+        with self.assertRaisesRegex(ValueError, "approved window"):
+            gate(plan, state, request, now=NOW)
+        request["pilot_window"] = {"signature": "fixture"}
+        with self.assertRaisesRegex(ValueError, "verified pilot window key"):
+            gate(plan, state, request, now=NOW)
+
     def test_unlock_only_removes_protection_from_known_instances(self):
         plan, state, request = scenario("unlock")
         self.assertEqual(set(gate(plan, state, request, now=NOW)["resources"]), {SERVER, WORKER})
