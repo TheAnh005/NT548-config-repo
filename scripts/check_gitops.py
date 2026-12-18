@@ -96,9 +96,18 @@ def verify_promoted(path, promotion, intents):
     verify(workload is not None and workload == promotion["workload"], "promoted workload differs from validated intent")
     verify(promotion["aws_region"] == workload["aws_region"]
            and evidence["image_digest"] == workload["image_digest"], "promotion region or digest mismatch")
-    verify(datetime.fromisoformat(intent["validation"]["checked_at"])
-           <= datetime.fromisoformat(evidence["checked_at"]) < datetime.fromisoformat(intent["valid_until"]),
-           "promotion evidence is outside the validated window")
+    checked = datetime.fromisoformat(evidence["checked_at"])
+    original_validation = datetime.fromisoformat(intent["validation"]["checked_at"])
+    renewal = evidence.get("revalidation")
+    if renewal is None:
+        verify(original_validation <= checked < datetime.fromisoformat(intent["valid_until"]),
+               "promotion evidence is outside the validated window")
+    else:
+        verify(renewal["snapshot_id"] != intent["snapshot_id"] and renewal["plan_id"] != intent["plan_id"]
+               and original_validation < datetime.fromisoformat(renewal["checked_at"])
+               <= checked < datetime.fromisoformat(renewal["valid_until"])
+               and evidence["approved_revision"] != intent["base_revision"],
+               "promotion evidence does not bind a fresh revalidation")
 
 
 def validator_for(schema_dir, name):
