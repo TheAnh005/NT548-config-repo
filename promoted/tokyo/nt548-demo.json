@@ -2,29 +2,29 @@
   "aws_region": "ap-northeast-1",
   "cluster_id": "tokyo",
   "evidence": {
-    "approved_revision": "ccaa9e8ebfa2b67c72a8b6c2cca892ceadb4a481",
-    "checked_at": "2026-12-18T07:58:05.294227Z",
+    "approved_revision": "1cc959d79408ea38cbe32c6ed0ca9b9414451683",
+    "checked_at": "2026-12-18T09:00:39.843579Z",
     "cluster_id": "tokyo",
     "image_digest": "sha256:072090cf345788efe7dbf13ed6c6503cb80345a27c789b79fb4174e84827c558",
-    "plan_id": "16ab6bb73d0bc859308db8e486f8f4cd51240e6f328837215f44b2d199f78d73",
-    "readiness_hash": "dab5d5c43732a379a64ef6d3f5acbccaf9f0090cd668d317542e8371dc919dca",
+    "plan_id": "d731f528da26c5ec3cce4263e37e0488b6ea4fdd6f79f35900009643760a217d",
+    "readiness_hash": "1d011cdf6e5b713f357a95feb0cce254774d49027b43b2e1a2a3a8522df7be44",
     "revalidation": {
-      "checked_at": "2026-12-18T07:58:02.525586Z",
-      "plan_id": "eb1225bf53b390caad27cf29a0ecb2b4243858e1ddce538f4deae61fec73beb5",
+      "checked_at": "2026-12-18T09:00:37.109648Z",
+      "plan_id": "b2ba0c96a6de2e732770025172089f8c65cbd3dd2f72f2431deca94fbe044245",
       "schema_version": 1,
-      "snapshot_id": "231d7a5574acd4ab3c514729c5d4fa5070ceae495fca7f51550b318748a29746",
-      "valid_until": "2026-12-18T07:59:40.313097Z"
+      "snapshot_id": "990e8f3788f46214dd498f103d573c07ece0ca7b0331e2f83ec018d43476ff1d",
+      "valid_until": "2026-12-18T09:02:13.904912Z"
     },
     "schema_version": 1,
     "service_id": "nt548-demo",
-    "snapshot_id": "5ebd05595015679a567960418d639ef316dd461043ba4059168cfc65aa0cac48"
+    "snapshot_id": "118c7f30ed0e89e2d041d144728d8bee35b4ac5bff257ed2f26996617cbdc83b"
   },
   "kind": "PromotedWorkload",
   "phase": "promoted",
-  "plan_id": "16ab6bb73d0bc859308db8e486f8f4cd51240e6f328837215f44b2d199f78d73",
+  "plan_id": "d731f528da26c5ec3cce4263e37e0488b6ea4fdd6f79f35900009643760a217d",
   "schema_version": 1,
   "service_id": "nt548-demo",
-  "snapshot_id": "5ebd05595015679a567960418d639ef316dd461043ba4059168cfc65aa0cac48",
+  "snapshot_id": "118c7f30ed0e89e2d041d144728d8bee35b4ac5bff257ed2f26996617cbdc83b",
   "workload": {
     "aws_region": "ap-northeast-1",
     "cluster_id": "tokyo",
