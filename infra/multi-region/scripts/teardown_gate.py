@@ -61,7 +61,7 @@ def has_unknown(value):
     return value is True
 
 
-def gate(plan, state, request, *, now=None):
+def gate(plan, state, request, *, now=None, window_key=None):
     now = now or datetime.now(timezone.utc)
     stage, scope = request["stage"], request["scope"]
     region = next((region for region, cluster in REGIONS.items() if cluster == scope), None)
@@ -71,8 +71,16 @@ def gate(plan, state, request, *, now=None):
     require(re.fullmatch(r"[0-9]{8}0336", request["aws_account_id"])
             and re.fullmatch(r"[a-z0-9][a-z0-9-]{0,62}", request["run_id"])
             and re.fullmatch(r"[0-9a-f]{40}", request["config_revision"]), "invalid pilot run identity")
-    require(timestamp(request["t0_utc"]) <= now < timestamp(request["expires_utc"])
-            <= timestamp(request["t0_utc"]) + timedelta(hours=8), "pilot outside its approved window")
+    start, expiry = timestamp(request["t0_utc"]), timestamp(request["expires_utc"])
+    ceiling = start + timedelta(hours=8)
+    if request.get("pilot_window"):
+        require(window_key is not None, "verified pilot window key is required")
+        from integration.pilot_window import verified_window
+
+        window = verified_window(request["pilot_window"], key=window_key, now=now, stage="cleanup", identity=request)
+        require(window.t0_utc == start, "pilot T0 differs from the signed window")
+        ceiling = window.expires_utc
+    require(start <= now < expiry <= ceiling, "pilot outside its approved window")
     require(isinstance(state["serial"], int) and state["serial"] >= 0
             and state["serial"] == request["state_serial"]
             and state["lineage"] and state["lineage"] == request["state_lineage"], "state boundary mismatch")
@@ -130,7 +138,8 @@ def gate(plan, state, request, *, now=None):
 
 
 def read_command(*args):
-    env = {key: value for key, value in os.environ.items() if key != "NT548_TEARDOWN_KEY"}
+    env = {key: value for key, value in os.environ.items()
+           if key not in {"NT548_TEARDOWN_KEY", "NT548_PILOT_WINDOW_KEY"}}
     return subprocess.run(args, check=True, capture_output=True, timeout=30, env=env).stdout
 
 
@@ -156,7 +165,8 @@ def binding(binary, state, request):
     binary_hash = sha256(binary.read_bytes()).hexdigest()
     plan_raw = read_command("terraform", "show", "-json", str(binary.resolve()))
     require(sha256(binary.read_bytes()).hexdigest() == binary_hash, "saved plan changed during inspection")
-    result = gate(json.loads(plan_raw), json.loads(state_raw), request)
+    key = os.environ.get("NT548_PILOT_WINDOW_KEY")
+    result = gate(json.loads(plan_raw), json.loads(state_raw), request, window_key=bytes.fromhex(key) if key else None)
     return {**result, "request": request, "state_sha256": state_fingerprint(state_raw),
             "plan_sha256": binary_hash,
             "plan_json_sha256": sha256(plan_raw).hexdigest()}
