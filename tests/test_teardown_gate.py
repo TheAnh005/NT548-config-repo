@@ -2,7 +2,6 @@
 
 from copy import deepcopy
 from datetime import datetime, timezone
-from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -12,7 +11,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "infra/multi-region/scripts"))
 
-from teardown_gate import ALLOWED_BOOTSTRAP, BASE, PEERING_ADDRESSES, PROTECTED, confirm_live_boundary, gate
+from teardown_gate import ALLOWED_BOOTSTRAP, BASE, PEERING_ADDRESSES, PROTECTED, confirm_live_boundary, gate, state_fingerprint
 
 
 NOW = datetime(2026, 12, 18, 4, tzinfo=timezone.utc)
@@ -117,12 +116,13 @@ class TeardownTests(unittest.TestCase):
             gate(plan, state, request, now=NOW)
 
     def test_live_boundary_rejects_wrong_account_or_state(self):
-        current = b"synthetic current state"
+        current = b'{"serial":1,"lineage":"synthetic","resources":[]}'
         owner = {"Account": "123456780336", "Arn": "arn:aws:sts::123456780336:assumed-role/pilot/runner"}
-        result = {"request": {"aws_account_id": owner["Account"]}, "state_sha256": sha256(current).hexdigest()}
+        result = {"request": {"aws_account_id": owner["Account"]}, "state_sha256": state_fingerprint(current)}
         with patch("teardown_gate.read_command", side_effect=[json.dumps(owner), current]):
             confirm_live_boundary(result)
-        with patch("teardown_gate.read_command", side_effect=[json.dumps(owner), b"changed state"]):
+        changed = b'{"serial":2,"lineage":"synthetic","resources":[]}'
+        with patch("teardown_gate.read_command", side_effect=[json.dumps(owner), changed]):
             with self.assertRaises(ValueError):
                 confirm_live_boundary(result)
         other = json.dumps(dict(owner, Account="123456780337"))
@@ -130,6 +130,24 @@ class TeardownTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 confirm_live_boundary(result)
             read.assert_called_once()
+
+    def test_fingerprint_normalizes_only_check_result_order(self):
+        state = {"serial": 1, "lineage": "synthetic", "resources": [{"id": "vpc-test"}],
+                 "check_results": [
+                     {"config_addr": "var.approval", "objects": [
+                         {"object_addr": "var.approval", "status": "pass"},
+                         {"object_addr": "var.capacity", "status": "pass"}]},
+                     {"config_addr": "aws_vpc.regional", "objects": None},
+                 ]}
+        fingerprint = state_fingerprint(json.dumps(state))
+        state["check_results"][0]["objects"].reverse()
+        state["check_results"].reverse()
+        self.assertEqual(state_fingerprint(json.dumps(state)), fingerprint)
+        changed = deepcopy(state)
+        changed["check_results"][1]["objects"][0]["status"] = "fail"
+        self.assertNotEqual(state_fingerprint(json.dumps(changed)), fingerprint)
+        state["resources"][0]["id"] = "vpc-other"
+        self.assertNotEqual(state_fingerprint(json.dumps(state)), fingerprint)
 
 
 if __name__ == "__main__":

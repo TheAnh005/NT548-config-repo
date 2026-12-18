@@ -25,14 +25,16 @@
   no_log: true
 
 - name: Verify the target EC2 identity
+  vars:
+    instance_identity: "{{ common_instance_document.content | from_json }}"
   ansible.builtin.assert:
     that:
-      - common_instance_document.json.instanceId == instance_id
-      - common_instance_document.json.instanceType == instance_type
-      - common_instance_document.json.region == aws_region
-      - common_instance_document.json.availabilityZone == az
-      - common_instance_document.json.privateIp == private_ip
-      - common_instance_document.json.architecture == 'x86_64'
+      - instance_identity.instanceId == instance_id
+      - instance_identity.instanceType == instance_type
+      - instance_identity.region == aws_region
+      - instance_identity.availabilityZone == az
+      - instance_identity.privateIp == private_ip
+      - instance_identity.architecture == 'x86_64'
 
 - name: Route Ubuntu mirror requests over HTTPS
   ansible.builtin.replace:

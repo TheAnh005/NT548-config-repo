@@ -134,13 +134,30 @@ def read_command(*args):
     return subprocess.run(args, check=True, capture_output=True, timeout=30, env=env).stdout
 
 
+def state_fingerprint(raw):
+    def canonical(value):
+        return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+    state = json.loads(raw)
+    checks = state.get("check_results")
+    if isinstance(checks, list):
+        normalized = []
+        for check in checks:
+            objects = check.get("objects")
+            if isinstance(objects, list):
+                check = {**check, "objects": sorted(objects, key=canonical)}
+            normalized.append(check)
+        state["check_results"] = sorted(normalized, key=canonical)
+    return sha256(canonical(state).encode()).hexdigest()
+
+
 def binding(binary, state, request):
     state_raw = state.read_bytes()
     binary_hash = sha256(binary.read_bytes()).hexdigest()
     plan_raw = read_command("terraform", "show", "-json", str(binary.resolve()))
     require(sha256(binary.read_bytes()).hexdigest() == binary_hash, "saved plan changed during inspection")
     result = gate(json.loads(plan_raw), json.loads(state_raw), request)
-    return {**result, "request": request, "state_sha256": sha256(state_raw).hexdigest(),
+    return {**result, "request": request, "state_sha256": state_fingerprint(state_raw),
             "plan_sha256": binary_hash,
             "plan_json_sha256": sha256(plan_raw).hexdigest()}
 
@@ -150,7 +167,7 @@ def confirm_live_boundary(result):
                                      "--output", "json", "--no-cli-pager"))
     require(caller["Account"] == result["request"]["aws_account_id"]
             and ":assumed-role/" in caller["Arn"], "wrong AWS operator identity")
-    require(sha256(read_command("terraform", "state", "pull")).hexdigest() == result["state_sha256"],
+    require(state_fingerprint(read_command("terraform", "state", "pull")) == result["state_sha256"],
             "live backend state changed since the teardown plan was reviewed")
 
 
