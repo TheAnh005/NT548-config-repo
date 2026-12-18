@@ -22,4 +22,5 @@ jobs:
           python-version: '3.12'
       - run: pip install jsonschema==4.25.1
       - run: python scripts/check_gitops.py
+      - run: python tests/test_teardown_gate.py
 

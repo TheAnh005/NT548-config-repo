@@ -1,0 +1,15 @@
+resource "aws_instance" "server" {
+  disable_api_termination = false
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "aws_instance" "baseline_worker" {
+  disable_api_termination = false
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}

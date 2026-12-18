@@ -1,0 +1,17 @@
+resource "aws_instance" "server" {
+  lifecycle {
+    prevent_destroy = false
+  }
+}
+
+resource "aws_instance" "baseline_worker" {
+  lifecycle {
+    prevent_destroy = false
+  }
+}
+
+resource "aws_eip" "server" {
+  lifecycle {
+    prevent_destroy = false
+  }
+}
