@@ -33,6 +33,17 @@
           "title": "Readiness Hash",
           "type": "string"
         },
+        "revalidation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PromotionRevalidation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "schema_version": {
           "const": 1,
           "default": 1,
@@ -62,6 +73,46 @@
         "snapshot_id"
       ],
       "title": "PromotionEvidence",
+      "type": "object"
+    },
+    "PromotionRevalidation": {
+      "additionalProperties": false,
+      "properties": {
+        "checked_at": {
+          "format": "date-time",
+          "title": "Checked At",
+          "type": "string"
+        },
+        "plan_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "snapshot_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Snapshot Id",
+          "type": "string"
+        },
+        "valid_until": {
+          "format": "date-time",
+          "title": "Valid Until",
+          "type": "string"
+        }
+      },
+      "required": [
+        "checked_at",
+        "plan_id",
+        "schema_version",
+        "snapshot_id",
+        "valid_until"
+      ],
+      "title": "PromotionRevalidation",
       "type": "object"
     },
     "WorkloadValues": {
