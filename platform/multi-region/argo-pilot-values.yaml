@@ -1,0 +1,17 @@
+configs:
+  cm:
+    resource.respectRBAC: "strict"
+    application.resourceTrackingMethod: annotation
+controller:
+  nodeSelector:
+    node-role.kubernetes.io/control-plane: "true"
+  tolerations:
+    - key: platform.nt548/control-plane
+      operator: Equal
+      value: "true"
+      effect: NoSchedule
+server:
+  service:
+    type: ClusterIP
+  ingress:
+    enabled: false
