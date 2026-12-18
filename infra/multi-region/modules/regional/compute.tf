@@ -38,6 +38,7 @@ resource "aws_instance" "server" {
   }
   lifecycle {
     prevent_destroy = true
+    ignore_changes  = [associate_public_ip_address]
 
     precondition {
       condition     = startswith(var.availability_zone, local.config.region) && length(var.availability_zone) == length(local.config.region) + 1
