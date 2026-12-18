@@ -1,0 +1,144 @@
+{
+  "base_revision": "fa38949700d1b01314e10844c11853a09258dc0e",
+  "kind": "DeploymentIntent",
+  "phase": "prepare",
+  "plan": {
+    "allocations": {
+      "nt548-demo": {
+        "mumbai": {
+          "mumbai-worker-01": 1
+        },
+        "singapore": {
+          "singapore-worker-01": 1
+        },
+        "tokyo": {
+          "tokyo-worker-01": 1
+        }
+      }
+    },
+    "base_revision": "fa38949700d1b01314e10844c11853a09258dc0e",
+    "cost": {
+      "added_workers_microusd": 0,
+      "fixed_microusd": 228876,
+      "incremental_microusd": 479,
+      "retained_workers_microusd": 175418,
+      "schema_version": 1,
+      "total_microusd": 404773,
+      "transition_microusd": 0,
+      "usage_microusd": 479
+    },
+    "created_at": "2026-12-18T03:20:47.127450Z",
+    "objective": [
+      479,
+      20501560000,
+      0
+    ],
+    "plan_id": "a5f1b1b8c6abc6e9a89af7975f4a52d9fdd38b82d38a046f1550cb4f22670e57",
+    "routes": {
+      "nt548-demo": "regional-direct-mumbai"
+    },
+    "schema_version": 1,
+    "snapshot_id": "7cef1f99e38f41ae74596e145272d6c4f43a5ee606839af9b264c139535e85fa",
+    "solver": "ilp",
+    "status": "OPTIMAL",
+    "worker_counts": {
+      "mumbai": 1,
+      "singapore": 1,
+      "tokyo": 1
+    }
+  },
+  "plan_id": "a5f1b1b8c6abc6e9a89af7975f4a52d9fdd38b82d38a046f1550cb4f22670e57",
+  "routing": {
+    "nt548-demo": {
+      "mumbai": 100
+    }
+  },
+  "schema_version": 1,
+  "snapshot_id": "7cef1f99e38f41ae74596e145272d6c4f43a5ee606839af9b264c139535e85fa",
+  "valid_until": "2026-12-18T03:22:24.879541Z",
+  "validation": {
+    "checked_at": "2026-12-18T03:20:47.231187Z",
+    "errors": [],
+    "plan_id": "a5f1b1b8c6abc6e9a89af7975f4a52d9fdd38b82d38a046f1550cb4f22670e57",
+    "runtime_required": true,
+    "schema_version": 1,
+    "snapshot_id": "7cef1f99e38f41ae74596e145272d6c4f43a5ee606839af9b264c139535e85fa",
+    "status": "VALIDATED"
+  },
+  "workers": {
+    "mumbai": [
+      "mumbai-worker-01"
+    ],
+    "singapore": [
+      "singapore-worker-01"
+    ],
+    "tokyo": [
+      "tokyo-worker-01"
+    ]
+  },
+  "workloads": {
+    "mumbai": {
+      "nt548-demo": {
+        "aws_region": "ap-south-1",
+        "cluster_id": "mumbai",
+        "container_port": 8080,
+        "cpu_limit_mcpu": 300,
+        "cpu_mcpu": 100,
+        "image_digest": "sha256:072090cf345788efe7dbf13ed6c6503cb80345a27c789b79fb4174e84827c558",
+        "image_repository": "ghcr.io/theanh005/nt548-workload",
+        "liveness_path": "/healthz",
+        "memory_limit_mib": 128,
+        "memory_mib": 64,
+        "readiness_path": "/readyz",
+        "replicas": 1,
+        "schema_version": 1,
+        "service_id": "nt548-demo",
+        "worker_selector": {
+          "platform.nt548/pool": "mumbai"
+        }
+      }
+    },
+    "singapore": {
+      "nt548-demo": {
+        "aws_region": "ap-southeast-1",
+        "cluster_id": "singapore",
+        "container_port": 8080,
+        "cpu_limit_mcpu": 300,
+        "cpu_mcpu": 100,
+        "image_digest": "sha256:072090cf345788efe7dbf13ed6c6503cb80345a27c789b79fb4174e84827c558",
+        "image_repository": "ghcr.io/theanh005/nt548-workload",
+        "liveness_path": "/healthz",
+        "memory_limit_mib": 128,
+        "memory_mib": 64,
+        "readiness_path": "/readyz",
+        "replicas": 1,
+        "schema_version": 1,
+        "service_id": "nt548-demo",
+        "worker_selector": {
+          "platform.nt548/pool": "singapore"
+        }
+      }
+    },
+    "tokyo": {
+      "nt548-demo": {
+        "aws_region": "ap-northeast-1",
+        "cluster_id": "tokyo",
+        "container_port": 8080,
+        "cpu_limit_mcpu": 300,
+        "cpu_mcpu": 100,
+        "image_digest": "sha256:072090cf345788efe7dbf13ed6c6503cb80345a27c789b79fb4174e84827c558",
+        "image_repository": "ghcr.io/theanh005/nt548-workload",
+        "liveness_path": "/healthz",
+        "memory_limit_mib": 128,
+        "memory_mib": 64,
+        "readiness_path": "/readyz",
+        "replicas": 1,
+        "schema_version": 1,
+        "service_id": "nt548-demo",
+        "worker_selector": {
+          "platform.nt548/pool": "tokyo"
+        }
+      }
+    }
+  }
+}
